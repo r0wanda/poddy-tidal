@@ -1,0 +1,106 @@
+/*import base64
+import logging
+from os import environ
+from requests import request
+from typing import Any, TypeAlias
+
+from tiddl.core.auth.exceptions import AuthClientError
+
+log = logging.getLogger("tiddl")*/
+#include <cstdlib>
+#include <algorithm>
+#include <base64.hpp>
+#include "client.hpp"
+
+namespace tiddl {
+
+std::pair<std::string, std::string> AuthClient:: getAuthCredentials() {
+    static constexpr char ENVKEY[] = "TIDDL_AUTH";
+	static constexpr std::string b64Data = "NE4zbjZRMXg5NUxMNUs3cDtvS09YZkpXMzcxY1g2eGFaMFB5aGdHTkJkTkxsQlpkNEFLS1lvdWdNamlrPQ==";
+	static std::string decoded;
+
+    std::string clientId, clientSecret;
+
+    if (const char *envv = std::getenv(ENVKEY)) {
+		decoded = envv;
+	} else {
+		Base64::Decode(b64Data, decoded);
+	}
+
+    //log.debug(f"{client_id=}, {bool(env_value)=}")
+	auto it = std::find(decoded.begin(), decoded.end(), ';');
+	if (it == decoded.end()) {
+		// TODO:
+	} else {
+		clientId = std::string(decoded.begin(), it);
+		clientSecret = std::string(++it, decoded.end());
+	}
+
+    return { clientId, clientSecret };
+}
+
+static constexpr std::string AUTHURL = "https://auth.tidal.com/v1/oauth2";
+CLIENT_ID, CLIENT_SECRET = get_auth_credentials()
+
+AuthClient::AuthClient(): 
+        self.auth_url = AUTH_URL
+        self.client_id = CLIENT_ID
+        self.client_secret = CLIENT_SECRET
+
+    def get_device_auth(self) -> JSON:
+        res = request(
+            "POST",
+            f"{self.auth_url}/device_authorization",
+            data={"client_id": self.client_id, "scope": "r_usr+w_usr+w_sub"},
+        )
+
+        res.raise_for_status()
+
+        return res.json()
+
+    def get_auth(self, device_code: str) -> JSON:
+        res = request(
+            "POST",
+            f"{self.auth_url}/token",
+            data={
+                "client_id": self.client_id,
+                "device_code": device_code,
+                "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+                "scope": "r_usr+w_usr+w_sub",
+            },
+            auth=(self.client_id, self.client_secret),
+        )
+
+        json_data = res.json()
+
+        if res.status_code != 200:
+            raise AuthClientError(**json_data)
+
+        return json_data
+
+    def refresh_token(self, refresh_token: str) -> JSON:
+        res = request(
+            "POST",
+            f"{self.auth_url}/token",
+            data={
+                "client_id": self.client_id,
+                "refresh_token": refresh_token,
+                "grant_type": "refresh_token",
+                "scope": "r_usr+w_usr+w_sub",
+            },
+            auth=(self.client_id, self.client_secret),
+        )
+
+        res.raise_for_status()
+
+        return res.json()
+
+    def logout_token(self, access_token: str) -> None:
+        res = request(
+            "POST",
+            "https://api.tidal.com/v1/logout",
+            headers={"authorization": f"Bearer {access_token}"},
+        )
+
+        res.raise_for_status()
+}; // namespace tiddl
