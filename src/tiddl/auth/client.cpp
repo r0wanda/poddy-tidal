@@ -14,7 +14,7 @@ log = logging.getLogger("tiddl")*/
 
 namespace tiddl {
 
-std::pair<std::string, std::string> AuthClient:: getAuthCredentials() {
+std::pair<std::string, std::string> AuthClient::getAuthCredentials() {
     static constexpr char ENVKEY[] = "TIDDL_AUTH";
 	static constexpr std::string b64Data = "NE4zbjZRMXg5NUxMNUs3cDtvS09YZkpXMzcxY1g2eGFaMFB5aGdHTkJkTkxsQlpkNEFLS1lvdWdNamlrPQ==";
 	static std::string decoded;
@@ -39,68 +39,65 @@ std::pair<std::string, std::string> AuthClient:: getAuthCredentials() {
     return { clientId, clientSecret };
 }
 
-static constexpr std::string AUTHURL = "https://auth.tidal.com/v1/oauth2";
-CLIENT_ID, CLIENT_SECRET = get_auth_credentials()
+AuthClient::AuthClient(): cli("https://auth.tidal.com/v1/oauth2"), logoutCli("https://api.tidal.com/v1/logout") {
+	auto creds = getAuthCredentials();
+	clientId = creds.first;
+	clientSecret = creds.second;
+}
+nlohmann::json AuthClient::getDeviceAuth() {
+	std::string body =  "{\"client_id\": " + clientId + ", \"scope\": \"r_usr+w_usr+w_sub\"}";
+    auto res = cli.Post("/device_authorization", body, "application/json");
+	if (res && res->status == httplib::StatusCode::OK_200) {
+		return nlohmann::json::parse(res->body);
+	}
+	auto err = res.error();
+	// TODO: handle err
+	return nlohmann::json::parse("{}");
+}
+nlohmann::json AuthClient::getAuth(std::string deviceCode) {
+	nlohmann::json body = {
+		{ "client_id", clientId },
+		{ "device_code", deviceCode },
+		{ "grant_type", "urn:ietf:params:oauth:grant-type:device_code" },
+    	{ "scope", "r_usr+w_usr+w_sub" },
+	};
+	cli.set_basic_auth(clientId, clientSecret);
+    auto res = cli.Post("/token", body.dump(), "application/json");
 
-AuthClient::AuthClient(): 
-        self.auth_url = AUTH_URL
-        self.client_id = CLIENT_ID
-        self.client_secret = CLIENT_SECRET
+    if (res && res->status == httplib::StatusCode::OK_200) {
+		return nlohmann::json::parse(res->body);
+	}
+    auto err = res.error();
+	// TODO: handle err
+	return nlohmann::json::parse("{}");
+}
 
-    def get_device_auth(self) -> JSON:
-        res = request(
-            "POST",
-            f"{self.auth_url}/device_authorization",
-            data={"client_id": self.client_id, "scope": "r_usr+w_usr+w_sub"},
-        )
+nlohmann::json AuthClient::refreshToken(std::string refreshToken) {
+	nlohmann::json body = {
+		{ "client_id", clientId },
+		{ "refresh_token", refreshToken },
+		{ "grant_type", "refresh_token" },
+    	{ "scope", "r_usr+w_usr+w_sub" },
+	};
+	cli.set_basic_auth(clientId, clientSecret);
+    auto res = cli.Post("/token", body.dump(), "application/json");
 
-        res.raise_for_status()
+    if (res && res->status == httplib::StatusCode::OK_200) {
+		return nlohmann::json::parse(res->body);
+	}
+    auto err = res.error();
+	// TODO: handle err
+	return nlohmann::json::parse("{}");
+}
 
-        return res.json()
+void AuthClient::logoutToken(std::string accessToken) {
+	logoutCli.set_bearer_auth(accessToken);
+	auto res = logoutCli.Post("/");
+	if (res && res->status == httplib::StatusCode::OK_200) {
+		return;
+	}
+    auto err = res.error();
+	// TODO: handle err
+}
 
-    def get_auth(self, device_code: str) -> JSON:
-        res = request(
-            "POST",
-            f"{self.auth_url}/token",
-            data={
-                "client_id": self.client_id,
-                "device_code": device_code,
-                "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
-                "scope": "r_usr+w_usr+w_sub",
-            },
-            auth=(self.client_id, self.client_secret),
-        )
-
-        json_data = res.json()
-
-        if res.status_code != 200:
-            raise AuthClientError(**json_data)
-
-        return json_data
-
-    def refresh_token(self, refresh_token: str) -> JSON:
-        res = request(
-            "POST",
-            f"{self.auth_url}/token",
-            data={
-                "client_id": self.client_id,
-                "refresh_token": refresh_token,
-                "grant_type": "refresh_token",
-                "scope": "r_usr+w_usr+w_sub",
-            },
-            auth=(self.client_id, self.client_secret),
-        )
-
-        res.raise_for_status()
-
-        return res.json()
-
-    def logout_token(self, access_token: str) -> None:
-        res = request(
-            "POST",
-            "https://api.tidal.com/v1/logout",
-            headers={"authorization": f"Bearer {access_token}"},
-        )
-
-        res.raise_for_status()
 }; // namespace tiddl

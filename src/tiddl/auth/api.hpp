@@ -1,16 +1,14 @@
-from tiddl.core.auth.client import AuthClient
-from tiddl.core.auth.models import (
-    AuthDeviceResponse,
-    AuthResponse,
-    AuthResponseWithRefresh,
-)
+#pragma once
+#include "client.hpp"
 
+namespace tiddl {
 
-class AuthAPI:
-    def __init__(self, client: AuthClient | None = None) -> None:
+class AuthApi {
+public:
+	AuthApi(AuthClient *client);
         self._client = client or AuthClient()
 
-    def get_device_auth(self) -> AuthDeviceResponse:
+     get_device_auth(self) -> AuthDeviceResponse:
         json_data = self._client.get_device_auth()
         return AuthDeviceResponse.model_validate(json_data)
 
@@ -24,3 +22,9 @@ class AuthAPI:
 
     def logout_token(self, access_token: str) -> None:
         self._client.logout_token(access_token)
+	~AuthApi() {
+		delete cli;
+	}
+private:
+	AuthClient *cli;
+}; // namespace tiddl

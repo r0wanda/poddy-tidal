@@ -1,5 +1,7 @@
+#pragma once
 #include <string>
 #include <utility>
+#include <httplib.h>
 #include <nlohmann/json.hpp>
 
 namespace tiddl {
@@ -14,6 +16,11 @@ public:
     void logoutToken(const std::string &accessToken);
 	
 	static std::pair<std::string, std::string> getAuthCredentials();
+private:
+	httplib::Client cli;
+	httplib::Client logoutCli;
+	std::string clientId;
+	std::string clientSecret;
 }
 
 }; // namespace tiddl
