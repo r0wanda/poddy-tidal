@@ -12,7 +12,7 @@ log = logging.getLogger("tiddl")*/
 #include <base64.hpp>
 #include "client.hpp"
 
-namespace tiddl {
+using namespace tiddl;
 
 std::pair<std::string, std::string> AuthClient::getAuthCredentials() {
     static constexpr char ENVKEY[] = "TIDDL_AUTH";
@@ -99,5 +99,3 @@ void AuthClient::logoutToken(std::string accessToken) {
     auto err = res.error();
 	// TODO: handle err
 }
-
-}; // namespace tiddl

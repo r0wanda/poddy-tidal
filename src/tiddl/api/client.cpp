@@ -1,5 +1,6 @@
-import json
+#include "client.hpp"
 
+using namespace tiddl;
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -9,33 +10,15 @@ RETRY_DELAY = 2
 
 log = getLogger(__name__)
 
-
-# TODO add token expiry check
-# maybe refactor to aiohttp.ClientSession
-class TidalClient:
-    _token: str
-    debug_path: Path | None
-    session: CachedSession
-    on_token_expiry: Optional[Callable[[], str | None]]
-
-    def __init__(
-        self,
-        token: str,
-        cache_name: StrOrPath,
-        omit_cache: bool = False,
-        debug_path: Path | None = None,
-        on_token_expiry: Optional[Callable[[], str | None]] = None,
-    ) -> None:
-        self.on_token_expiry = on_token_expiry
-        self.debug_path = debug_path
-        self.session = CachedSession(
-            cache_name=cache_name, always_revalidate=omit_cache
-        )
+TidalClient::TidalClient(const std::string &token, const std::string &cacheName, bool omitCache, std::string debugPath, std::function<std::string()> &onTokenExpiry):
+	onTokenExpiry(onTokenExpiry), debugPath(debugPath), session(cacheName, omitCache), token(token) {
+		cli.set_bearer_auth(token);
+		cli.s
         self.session.headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/json",
         }
-        self._token = token
+	}
 
     @property
     def token(self):
