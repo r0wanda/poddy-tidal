@@ -5,6 +5,14 @@
 #include <nlohmann/json-schema.hpp>
 #include <httplib.h>
 
+#ifndef MAX_RETRIES
+#define MAX_RETRIES 5
+#endif
+
+#ifndef RETRY_DELAY
+#define RETRY_DELAY 2
+#endif
+
 namespace tiddl {
 class TidalClient {
 public:
@@ -19,8 +27,7 @@ private:
 	httplib::Client cli;
 	std::string token;
     std::string debugPath;
-    CachedSession session;
-    std::function<std::string()> &on_token_expiry;
+    std::function<std::string()> &onTokenExpiry;
 };
 
 }; // namespace tiddl
