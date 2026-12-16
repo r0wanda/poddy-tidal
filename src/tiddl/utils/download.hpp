@@ -1,19 +1,14 @@
-from requests import Session
+#pragma once
+#include <string>
+#include <vector>
 
-from tiddl.core.api.models import TrackStream, VideoStream
-from .parse import parse_track_stream, parse_video_stream
+//from tiddl.core.api.models import TrackStream, VideoStream
+//from .parse import parse_track_stream, parse_video_stream
 
 namespace tiddl {
 namespace utils {
-def download(urls: list[str]) -> bytes:
-    with Session() as s:
-        stream_data = b""
 
-        for url in urls:
-            req = s.get(url)
-            stream_data += req.content
-
-    return stream_data
+unsigned char *download(std::string base, std::vector<std::string> urls);
 
 
 def get_track_stream_data(track_stream: TrackStream) -> tuple[bytes, str]:

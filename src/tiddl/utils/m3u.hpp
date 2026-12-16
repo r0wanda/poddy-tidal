@@ -2,30 +2,32 @@ from logging import getLogger
 from pathlib import Path
 
 from tiddl.core.api.models import Track
+#include <vector>
+#include <utility>
+#include <filesystem>
 
 namespace tiddl {
 namespace utils {
-log = getLogger(__name__)
 
 
-def save_tracks_to_m3u(
-    tracks_with_path: list[tuple[Path, Track]], path: Path
-):
-    """
+void saveTracks2m3u(std::vector<std::string, nlohmann::json> tracks, std::filesystem::path path) {
+    /*"""
     tracks_with_path: [track_path, Track]
     path: m3u file location
     filename: name of the m3u file
-    """
+    """*/
 
-    file = path.with_suffix(".m3u")
+    path.replace_extension(".m3u")
+
     log.debug(f"{path=}, {file=}")
 
-    if not tracks_with_path:
+    if (tracks.empty()) {
         log.warning(f"can't save '{file}', no tracks")
-        return
+        return;
+	}
 
-    try:
-        file.parent.mkdir(parents=True, exist_ok=True)
+    try {
+        file.parent_path().mkdir(parents=True, exist_ok=True)
 
         with file.open("w", encoding="utf-8") as f:
             f.write("#EXTM3U\n")
@@ -38,3 +40,4 @@ def save_tracks_to_m3u(
 
     except Exception as e:
         log.error(f"can't save m3u file: {e}")
+}

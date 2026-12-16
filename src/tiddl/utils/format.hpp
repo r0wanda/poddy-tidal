@@ -1,15 +1,20 @@
-import re
+/*import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
 from tiddl.core.api.models import Track, Video, Album, Playlist
 from tiddl.core.utils.sanitize import sanitize_string
+*/
+#pragma once
+#include <regex>
+#include <string>
+#include "sanitize.hpp"
 
 namespace tiddl {
 namespace utils {
 
-def _clean_segment(text: str) -> str:
-    """
+std::string cleanSegment(const std::string &txt) {
+    /*
     Clean a single path segment using sanitize_string plus extra rules
     to keep it safe for Windows / NAS filesystems.
 
@@ -18,20 +23,29 @@ def _clean_segment(text: str) -> str:
     - Removes trailing dots and spaces (Windows forbids them).
     - Collapses multiple spaces into one.
     - Ensures the segment is never empty (uses "_" as fallback).
-    """
+    */
 
-    text = sanitize_string(text)
-    text = re.sub(r"\.{2,}", ".", text)
-    text = text.rstrip(" .")
-    text = re.sub(r"\s{2,}", " ", text)
-    text = text.strip()
+	static const std::regex r1("\\.{2,}");
+	static const std::regex r2("\\s{2,}");
+    std::string str = sanitizeString(txt);
+	str = std::regex_replace(str, r1, ".");
+    str.erase(std::find_if(str.rbegin(), str.rend(), [](unsigned char ch) {
+        return !std::isspace(ch) || ch != '.';
+    }).base(), str.end());
+	str = std::regex_replace(str, r2, " ");
+    str.erase(str.begin(), std::find_if(str.begin(), str.end(), [](unsigned char ch) {
+        return !std::isspace(ch);
+    }));
+	str.erase(std::find_if(str.rbegin(), str.rend(), [](unsigned char ch) {
+        return !std::isspace(ch);
+    }).base(), str.end());
 
-    return text or "_"
+    return str.empty() ? "_" : str;
 
 
-class Explicit:
-    def __init__(self, value: bool | None):
-        self.value = value
+class Explicit {
+public:
+    Explicit(bool value): value(value) {};
 
     def __format__(self, format_spec: str):
         if self.value is None:
@@ -57,6 +71,9 @@ class Explicit:
                     return base.upper()
 
         return base
+private:
+	bool value;
+};
 
 
 class UserFormat:

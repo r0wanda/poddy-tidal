@@ -1,10 +1,8 @@
-import subprocess
-from pathlib import Path
+#include <libavutil/dict.h>
+#include <libavformat/avformat.h>
 
 namespace tiddl {
 namespace utils {
-class FFmpegError(RuntimeError):
-    pass
 
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess:
@@ -24,18 +22,8 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess:
     return r
 
 
-def is_ffmpeg_installed() -> bool:
-    """Checks if `ffmpeg` is installed."""
-
-    try:
-        run(["ffmpeg", "-version"])
-        return True
-    except (FileNotFoundError, FFmpegError):
-        return False
-
-
-def _probe_audio_codec(source: Path) -> str:
-    """Return first audio stream's codec_name, or "" if ffprobe is unavailable."""
+std::string probeAudioCodec(const std::string &source) {
+    //"""Return first audio stream's codec_name, or "" if ffprobe is unavailable."""
     try:
         r = run([
             "ffprobe", "-v", "error",
@@ -47,7 +35,7 @@ def _probe_audio_codec(source: Path) -> str:
         return r.stdout.strip()
     except (FileNotFoundError, FFmpegError):
         return ""
-
+}
 
 def convert_to_mp4(source: Path) -> Path:
     output_path = source.with_suffix(".mp4")
