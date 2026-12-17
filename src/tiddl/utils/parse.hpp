@@ -1,6 +1,5 @@
 from m3u8 import M3U8
-from requests import Session
-from pydantic import BaseModel
+
 from base64 import b64decode
 from xml.etree.ElementTree import fromstring
 

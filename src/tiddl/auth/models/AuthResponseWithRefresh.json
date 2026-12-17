@@ -1,0 +1,108 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema",
+	"properties": {
+		"user": {
+			"type": "object",
+			"properties": {
+				"userId": {
+					"type": "integer"
+				},
+				"email": {
+					"type": "string"
+				},
+				"countryCode": {
+					"type": "string"
+				},
+				"fullName": {
+					"type": "string"
+				},
+				"firstName": {
+					"type": "string"
+				},
+				"lastName": {
+					"type": "string"
+				},
+				"nickname": {
+					"type": "string"
+				},
+				"username": {
+					"type": "string"
+				},
+				"address": {
+					"type": "string"
+				},
+				"city": {
+					"type": "string"
+				},
+				"postalcode": {
+					"type": "string"
+				},
+				"usState": {
+					"type": "string"
+				},
+				"phoneNumber": {
+					"type": "string"
+				},
+				"birthday": {
+					"type": "string"
+				},
+				"channelId": {
+					"type": "integer"
+				},
+				"parentId": {
+					"type": "integer"
+				},
+				"acceptedEULA": {
+					"type": "boolean"
+				},
+				"created": {
+					"type": ["integer", "string"]
+				},
+				"updated": {
+					"type": ["integer", "string"]
+				},
+				"facebookUid": {
+					"type": "integer"
+				},
+				"appleUid": {
+					"type": "integer"
+				},
+				"googleUid": {
+					"type": "integer"
+				},
+				"accountLinkCreated": {
+					"type": "boolean"
+				},
+				"emailVerified": {
+					"type": "boolean"
+				},
+				"newUser": {
+					"type": "boolean"
+				}
+			},
+			"required": ["userId", "email", "countryCode", "username", "channelId", "parentId", "acceptedEULA", "created", "updated", "accountLinkCreated", "emailVerified", "newUser"]
+		},
+		"scope": {
+			"type": "string"
+		},
+		"clientName": {
+			"type": "string"
+		},
+		"token_type": {
+			"type": "string"
+		},
+		"access_token": {
+			"type": "string"
+		},
+		"expires_in": {
+			"type": "integer"
+		},
+		"user_id": {
+			"type": "integer"
+		},
+		"refresh_token": {
+			"type": "string"
+		}
+	},
+	"required": ["user", "scope", "clientName", "token_type", "access_token", "expires_in", "user_id", "refresh_token"]
+}

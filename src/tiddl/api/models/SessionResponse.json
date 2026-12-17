@@ -1,21 +1,43 @@
-class SessionResponse(BaseModel):
-    class Client(BaseModel):
-        id: int
-        name: str
-        authorizedForOffline: bool
-        authorizedForOfflineDate: Optional[str]
+{
+	"$schema": "http://json-schema.org/draft-07/schema",
+	"properties": {
+		"sessionId": {
+			"type": "string"
+		},
+		"userId": {
+			"type": "integer"
+		},
+		"countryCode": {
+			"type": "string"
+		},
+		"channelId": {
+			"type": "integer"
+		},
+		"partnerId": {
+			"type": "integer"
+		},
+		"client": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "integer"
+				},
+				"name": {
+					"type": "string"
+				},
+				"authorizedForOffline": {
+					"type": "boolean"
+				},
+				"authorizedForOfflineDate": {
+					"type": "string"
+				}
+			},
+			"required": ["id", "name", "authorizedForOffline"]
+		}
+	},
+	"required": ["sessionId", "userId", "countryCode", "channelId", "partnerId", "client"]
+}
 
-    sessionId: str
-    userId: int
-    countryCode: str
-    channelId: int
-    partnerId: int
-    client: Client
-
-class Items(BaseModel):
-    limit: int
-    offset: int
-    totalNumberOfItems: int
 
 
 class ArtistAlbumsItems(Items):

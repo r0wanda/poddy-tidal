@@ -1,0 +1,24 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema",
+	"properties": {
+		"deviceCode": {
+			"type": "string"
+		},
+		"userCode": {
+			"type": "string"
+		},
+		"verificationUri": {
+			"type": "string"
+		},
+		"verificationUriComplete": {
+			"type": "string"
+		},
+		"expiresIn": {
+			"type": "integer"
+		},
+		"interval": {
+			"type": "integer"
+		}
+	},
+	"required": ["deviceCode", "userCode", "verificationUri", "verificationUriComplete", "expiresIn", "interval"]
+}
