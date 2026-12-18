@@ -101,12 +101,12 @@ std::pair<std::vector<std::string>, std::string> parseTrackStream(TrackStream &t
     return urls, file_extension
 }
 
+class VideoManifest {
+    std::string mimeType;
+    std::vector<std::string> urls;
+};
 def parse_video_stream(video_stream: VideoStream) -> list[str]:
     """Parse `video_stream` manifest and return video urls"""
-
-    class VideoManifest(BaseModel):
-        mimeType: str
-        urls: list[str]
 
     decoded_manifest = b64decode(video_stream.manifest).decode()
     manifest = VideoManifest.model_validate_json(decoded_manifest)

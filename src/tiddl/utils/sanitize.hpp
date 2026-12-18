@@ -10,6 +10,8 @@ const std::regex SANITIZE_REGEX{"[\\/:\"*?<>|]+"};
    Sometimes resources from Tidal contain
    forbidden characters that we need to remove.
  */
-std::string sanitizeString(const std::string &str) {
+inline std::string sanitizeString(const std::string &str) {
     return std::regex_replace(str.cbegin(), str.cend(), SANITIZE_REGEX, "");
 }
+
+}} // namespace 

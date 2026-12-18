@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <unordered_map>
 
 //from tiddl.core.api.models import StreamVideoQuality, TrackQuality
