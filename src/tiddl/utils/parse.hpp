@@ -1,24 +1,30 @@
-from m3u8 import M3U8
+#pragma once
+//from m3u8 import M3U8
 
-from base64 import b64decode
-from xml.etree.ElementTree import fromstring
+#include <array>
+#include <string>
+#include <vector>
+#include <base64.hpp>
+#include <tinyxml2.h>
+//from xml.etree.ElementTree import fromstring
 
-from tiddl.core.api.models import TrackStream, VideoStream
+//from tiddl.core.api.models import TrackStream, VideoStream
 
 namespace tiddl {
 namespace utils {
 
-DOLBY_CODECS = ["eac3", "ac4"]
+static const std::array<std::string, 2> DOLBY_CODECS{"eac3", "ac4"};
 
 
-def parse_manifest_XML(xml_content: str):
-    """
+std::pair<std::vector<std::string>, std::string> parseManifestXML(const std::string &xmlContent) {
+    /*
     Parses XML manifest file of the track.
-    """
+    */
 
-    NS = "{urn:mpeg:dash:schema:mpd:2011}"
+    static const std::string NS = "{urn:mpeg:dash:schema:mpd:2011}";
 
-    tree = fromstring(xml_content)
+	XMLDocument tree;
+	tree.Parse(xmlContent.c_str(), xmlContent.size());
 
     representationElement = tree.find(
         f"{NS}Period/{NS}AdaptationSet/{NS}Representation"
@@ -40,20 +46,29 @@ def parse_manifest_XML(xml_content: str):
     if not timelineElements:
         raise ValueError("SegmentTimeline elements not found")
 
-    total = 0
+    int total = 0;
     for element in timelineElements:
-        total += 1
+        total++;
         count = element.get("r")
         if count is not None:
             total += int(count)
 
-    urls = [url_template.replace("$Number$", str(i)) for i in range(0, total + 1)]
+    std::vector<std::string> urls{};
+	for (int i = 0; i <= total + 1; i++) {
+		[url_template.replace("$Number$", str(i)) for i in range(0, total + 1)]
+	}
 
-    return urls, codecs
+    return { urls, codecs };
+}
 
-
-def parse_track_stream(track_stream: TrackStream) -> tuple[list[str], str]:
-    """
+struct TrackManifest {
+    std::string mimeType;
+    std::string codecs;
+    std::string encryptionType;
+    std::vector<std::string> urls;
+};
+std::pair<std::vector<std::string>, std::string> parseTrackStream(TrackStream &track) {
+    /*
     Parse URLs and file extension from `track_stream`
 
     | Quality Level   | Codec Type | Manifest MIME Type        | MIME Type  |
@@ -62,14 +77,7 @@ def parse_track_stream(track_stream: TrackStream) -> tuple[list[str], str]:
     | HIGH            | m4a        | application/vnd.tidal.bts | audio/mp4  |
     | LOSSLESS        | flac       | application/vnd.tidal.bts | audio/flac |
     | HI_RES_LOSSLESS | m4a        | application/dash+xml      | audio/mp4  |
-    """
-
-    class TrackManifest(BaseModel):
-        mimeType: str
-        codecs: str
-        encryptionType: str
-        urls: list[str]
-
+    */
     decoded_manifest = b64decode(track_stream.manifest).decode()
 
     match track_stream.manifestMimeType:
@@ -80,17 +88,18 @@ def parse_track_stream(track_stream: TrackStream) -> tuple[list[str], str]:
         case "application/dash+xml":
             urls, codecs = parse_manifest_XML(decoded_manifest)
 
-    if codecs == "flac":
-        file_extension = ".flac"
+	std::string ext;
+    if (codecs == "flac") {
+        ext = ".flac";
         if track_stream.audioQuality == "HI_RES_LOSSLESS":
             file_extension = ".m4a"
-    elif codecs.startswith("mp4") or codecs in DOLBY_CODECS:
-        file_extension = ".m4a"
-    else:
+	} else if (codecs.startswith("mp4") or codecs in DOLBY_CODECS)
+    	ext = ".m4a";
+	} else {
         raise ValueError(f"Unknown codecs `{codecs}` (trackId {track_stream.trackId}")
-
+	}
     return urls, file_extension
-
+}
 
 def parse_video_stream(video_stream: VideoStream) -> list[str]:
     """Parse `video_stream` manifest and return video urls"""
